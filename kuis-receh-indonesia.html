@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Receh Indonesia 🇮🇩</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #FF0000 0%, #FFFFFF 50%, #FF0000 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            background: linear-gradient(135deg, #FF0000, #FF6B6B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #FF0000 0%, #FF6B6B 100%);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+
+        .username-section {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #FF0000;
+        }
+
+        .question-card {
+            margin-bottom: 20px;
+        }
+
+        .question-header {
+            background: linear-gradient(135deg, #FFF5F5 0%, #FFE5E5 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #FFD0D0;
+        }
+
+        .category-badge {
+            display: inline-block;
+            background: #FF0000;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .question-emoji {
+            font-size: 2.5em;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 1.5em;
+            color: #FF0000;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            border-color: #FF0000;
+            transform: translateX(5px);
+            background: #FFF5F5;
+        }
+
+        .option-btn.correct {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+            animation: bounce 0.5s;
+        }
+
+        .option-btn.incorrect {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+            animation: shake 0.5s;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #FF0000 0%, #FF6B6B 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            margin-top: 10px;
+        }
+
+        .leaderboard {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #FFF5F5 0%, #FFE5E5 100%);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 2px solid #FFD0D0;
+        }
+
+        .rank {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #FF0000;
+            width: 40px;
+        }
+
+        .player-info {
+            flex: 1;
+        }
+
+        .player-name {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .player-score {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .trophy {
+            font-size: 1.5em;
+        }
+
+        .result-summary {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .score-display {
+            font-size: 3em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #FF0000, #FF6B6B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .result-emoji {
+            font-size: 5em;
+            margin: 20px 0;
+        }
+
+        .fun-fact {
+            background: #FFF5F5;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #FF0000;
+            font-style: italic;
+        }
+
+        .share-text {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-family: monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            background: #FFF5F5;
+            border-radius: 12px;
+            color: #FF0000;
+            margin-bottom: 20px;
+            border: 2px solid #FFD0D0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .fun-reactions {
+            text-align: center;
+            font-size: 1.2em;
+            margin: 15px 0;
+            color: #FF0000;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="card fade-in">
+            <h1>🇮🇩 Kuis Receh Indonesia 🎭</h1>
+            <p class="subtitle">Seberapa update kamu soal pop culture Indonesia? 😎</p>
+            
+            <div class="username-section">
+                <label for="username" style="display: block; margin-bottom: 8px; font-weight: 600;">Siapa namamu?</label>
+                <input type="text" id="username" placeholder="Masukkan nama kamu" />
+            </div>
+
+            <button class="btn" onclick="startGame()">🚀 Mulai Main!</button>
+            <button class="btn btn-secondary" onclick="showLeaderboard()">🏆 Lihat Ranking</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="hidden">
+            <div class="card">
+                <h1>🎯 Pertanyaan <span id="currentQuestion">1</span>/7</h1>
+                <div class="timer" id="timer">⏱️ 20 detik</div>
+                
+                <div class="question-card">
+                    <div class="question-header">
+                        <div class="category-badge" id="category">Kategori</div>
+                        <div class="question-emoji" id="questionEmoji">🤔</div>
+                        <div class="question-text" id="questionText"></div>
+                    </div>
+                    
+                    <div class="options" id="options"></div>
+                </div>
+
+                <div class="fun-reactions" id="reaction"></div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="hidden">
+            <div class="card">
+                <h1>🎉 Selesai!</h1>
+                
+                <div class="result-summary">
+                    <div class="result-emoji" id="resultEmoji">🎊</div>
+                    <div class="score-display" id="finalScore">0</div>
+                    <p style="font-size: 1.2em; color: #666; margin-bottom: 20px;">
+                        Kamu bener <span id="correctCount">0</span>/7 pertanyaan!
+                    </p>
+
+                    <div id="resultMessage" class="fun-fact"></div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-value" id="streakDisplay">0</span>
+                            <span class="stat-label">🔥 Hari Beruntun</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value" id="totalGames">1</span>
+                            <span class="stat-label">🎮 Main</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-value" id="avgScore">0</span>
+                            <span class="stat-label">📈 Rata-rata</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="share-text" id="shareText"></div>
+
+                <button class="btn" onclick="copyResults()">📋 Copy Hasil</button>
+                <button class="btn btn-secondary" onclick="showLeaderboard()">🏆 Lihat Ranking</button>
+                <button class="btn btn-secondary" onclick="resetGame()">🏠 Balik ke Menu</button>
+            </div>
+        </div>
+
+        <!-- Leaderboard Screen -->
+        <div id="leaderboardScreen" class="hidden">
+            <div class="card">
+                <h1>🏆 Ranking Hari Ini</h1>
+                <p class="subtitle">Siapa yang paling update? 👑</p>
+                
+                <div class="leaderboard" id="leaderboard"></div>
+
+                <button class="btn" onclick="resetGame()">🏠 Balik ke Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Bank soal tentang Indonesia - artis, musik, film, viral, dll
+        const questionBank = [
+            // Musik & Artis
+            { 
+                category: "🎤 Musik", 
+                emoji: "🎵",
+                question: "Siapa penyanyi Indonesia yang lagunya 'Lathi' viral di TikTok dunia sampai dipake sama Kendall Jenner?", 
+                options: ["Weird Genius ft. Sara Fajira", "Rich Brian", "NIKI", "Afgan"], 
+                correct: 0,
+                funFact: "Lathi artinya 'tongkat' dalam bahasa Jawa dan lagunya udah di-stream ratusan juta kali! 🔥"
+            },
+            { 
+                category: "🎤 Musik", 
+                emoji: "😭",
+                question: "Lagu 'Komang' yang bikin baper se-Indonesia itu dinyanyiin sama siapa?", 
+                options: ["Tulus", "Raim Laode", "Juicy Luicy", "Nadin Amizah"], 
+                correct: 1,
+                funFact: "Lagu ini jadi soundtrack anak muda Indonesia buat ngepost foto di Instagram sambil pura-pura galau 😂"
+            },
+            { 
+                category: "🎤 Musik", 
+                emoji: "🎸",
+                question: "Band yang terkenal dengan lagu 'Tak Segampang Itu' adalah?", 
+                options: ["The Rain", "Payung Teduh", "Sheila on 7", "Armada"], 
+                correct: 1,
+                funFact: "Payung Teduh sering banget jadi soundtrack broken people Indonesia 💔"
+            },
+            { 
+                category: "🎤 Artis", 
+                emoji: "🌟",
+                question: "Penyanyi yang dijuluki 'Ratu Dangdut' Indonesia adalah?", 
+                options: ["Inul Daratista", "Elvy Sukaesih", "Ayu Ting Ting", "Via Vallen"], 
+                correct: 1,
+                funFact: "Elvy Sukaesih udah nyanyi sejak tahun 60-an dan punya 1000+ lagu! Legend banget! 👑"
+            },
+
+            // Film & Sinetron
+            { 
+                category: "🎬 Film", 
+                emoji: "🎥",
+                question: "Film horor Indonesia yang viral gara-gara meme 'Kuntilanak jangan ambil nyawa gue' itu judulnya apa?", 
+                options: ["Danur", "Pengabdi Setan", "KKN di Desa Penari", "Perempuan Tanah Jahanam"], 
+                correct: 2,
+                funFact: "KKN di Desa Penari jadi film terlaris 2022 dan bikin banyak orang trauma sama gamelan! 😱"
+            },
+            { 
+                category: "🎬 Film", 
+                emoji: "😂",
+                question: "Siapa sutradara Indonesia yang terkenal dengan film komedi kayak 'Warkop DKI Reborn'?", 
+                options: ["Hanung Bramantyo", "Joko Anwar", "Anggy Umbara", "Ernest Prakasa"], 
+                correct: 2,
+                funFact: "Anggy Umbara berhasil bikin generasi baru jatuh cinta sama Warkop! 🎭"
+            },
+            { 
+                category: "📺 Sinetron", 
+                emoji: "💍",
+                question: "Sinetron legendaris yang punya tagline 'Assalamualaikum... Wr. Wb.' adalah?", 
+                options: ["Tukang Bubur Naik Haji", "Para Pencari Tuhan", "Keluarga Cemara", "Si Doel Anak Sekolahan"], 
+                correct: 1,
+                funFact: "Para Pencari Tuhan udah tayang 16 season dan jadi sinetron terpanjang Indonesia! 📺"
+            },
+
+            // Viral & Meme
+            { 
+                category: "🔥 Viral", 
+                emoji: "🤣",
+                question: "Kalimat viral 'Kan udah gue bilang, parah banget!' itu dari siapa?", 
+                options: ["Awkarin", "Lucinta Luna", "Anya Geraldine", "Rachel Vennya"], 
+                correct: 0,
+                funFact: "Awkarin jadi icon anak muda Indonesia dan kalimatnya sering dijadiin meme! 😎"
+            },
+            { 
+                category: "🔥 Viral", 
+                emoji: "🏝️",
+                question: "Pantai di Jogja yang viral di TikTok gara-gara ada helikopternya?", 
+                options: ["Pantai Parangtritis", "Pantai Timang", "Pantai Indrayanti", "Pantai Wediombo"], 
+                correct: 1,
+                funFact: "Pantai Timang terkenal dengan gondola gantungnya yang ekstrem banget! 🚁"
+            },
+            { 
+                category: "🔥 Viral", 
+                emoji: "🍜",
+                question: "Makanan yang jadi viral gara-gara orang Korea mukbang dan bilang 'Indomie enak banget!'?", 
+                options: ["Nasi Goreng", "Indomie", "Bakso", "Rendang"], 
+                correct: 1,
+                funFact: "Indomie bener-bener jadi ambassador kuliner Indonesia yang paling ngetop! 🍜"
+            },
+
+            // Influencer & Content Creator
+            { 
+                category: "📱 Influencer", 
+                emoji: "🎮",
+                question: "YouTuber gaming Indonesia yang paling banyak subscriber adalah?", 
+                options: ["Jess No Limit", "Frost Diamond", "MiawAug", "Windah Basudara"], 
+                correct: 0,
+                funFact: "Jess No Limit punya 36 juta+ subscriber dan jadi YouTuber gaming terbesar Asia Tenggara! 🎮"
+            },
+            { 
+                category: "📱 Content Creator", 
+                emoji: "😄",
+                question: "Content creator yang terkenal dengan konten komedi 'Receh' dan sering kolaborasi sama artis besar adalah?", 
+                options: ["Tretan Muslim", "Babe Cabita", "Arief Muhammad", "Raditya Dika"], 
+                correct: 2,
+                funFact: "Arief Muhammad jago banget bikin konten lucu dan sering jadi brand ambassador berbagai produk! 😂"
+            },
+
+            // Kuliner
+            { 
+                category: "🍔 Kuliner", 
+                emoji: "🔥",
+                question: "Makanan viral yang pake sambal dengan level 'mati rasa' dan bikin banyak orang nangis di TikTok?", 
+                options: ["Seblak", "Geprek Bensu", "Ayam Richeese", "Mie Gacoan"], 
+                correct: 3,
+                funFact: "Mie Gacoan jadi hits banget dan selalu rame dengan level pedasnya yang sadis! 🌶️"
+            },
+            { 
+                category: "🍔 Kuliner", 
+                emoji: "☕",
+                question: "Brand kopi kekinian yang logonya ada gambar perempuan hijab adalah?", 
+                options: ["Janji Jiwa", "Kopi Kenangan", "Fore Coffee", "Kopi Tuku"], 
+                correct: 0,
+                funFact: "Janji Jiwa mulai dari gerobak dan sekarang udah ada ratusan outlet! ☕"
+            },
+
+            // Olahraga
+            { 
+                category: "⚽ Olahraga", 
+                emoji: "🏸",
+                question: "Atlet bulutangkis Indonesia yang terkenal dengan julukan 'The Minions' adalah duo siapa?", 
+                options: ["Marcus/Kevin", "Hendra/Ahsan", "Greysia/Apriyani", "Tontowi/Liliyana"], 
+                correct: 0,
+                funFact: "Marcus Gideon dan Kevin Sanjaya pernah jadi nomor 1 dunia dan bikin Indonesia bangga! 🏸"
+            },
+            { 
+                category: "⚽ Olahraga", 
+                emoji: "🏃",
+                question: "Pelari Indonesia yang pecahin rekor SEA Games dan dijuluki 'Manusia Tercepat Asia Tenggara' adalah?", 
+                options: ["Lalu Muhammad Zohri", "Suryo Agung", "Eko Yuli Irawan", "Rio Waida"], 
+                correct: 0,
+                funFact: "Zohri jadi juara dunia U-20 tahun 2018 dan bikin heboh dunia atletik! 🏃‍♂️"
+            },
+
+            // Tradisi & Budaya Pop
+            { 
+                category: "🎭 Budaya Pop", 
+                emoji: "🎪",
+                question: "Reality show talent yang melahirkan banyak penyanyi terkenal kayak Judika, Via Vallen, dll adalah?", 
+                options: ["Indonesian Idol", "The Voice Indonesia", "X Factor Indonesia", "Rising Star"], 
+                correct: 0,
+                funFact: "Indonesian Idol udah jalan sejak 2004 dan ngeluarin puluhan penyanyi hits! 🎤"
+            },
+            { 
+                category: "🎭 Budaya Pop", 
+                emoji: "📱",
+                question: "Aplikasi social media lokal Indonesia yang sempat hits sebelum TikTok adalah?", 
+                options: ["Path", "Koprol", "Mig33", "Bigo Live"], 
+                correct: 0,
+                funFact: "Path sempat jadi aplikasi favorit anak Indonesia buat update status yang lebih private! 📲"
+            },
+
+            // Tambahan soal receh
+            { 
+                category: "🤪 Receh", 
+                emoji: "🛵",
+                question: "Brand ojol yang logonya warna hijau dan sering dijadiin meme 'Gojek adalah kehidupan' adalah?", 
+                options: ["Grab", "Gojek", "Maxim", "InDriver"], 
+                correct: 1,
+                funFact: "Gojek jadi super app pertama Indonesia yang bisa buat ngapa-ngapain! 🛵"
+            },
+            { 
+                category: "🤪 Receh", 
+                emoji: "🛒",
+                question: "Marketplace yang terkenal dengan tagline 'Gratis Ongkir' dan bikin orang Indonesia kalap belanja online?", 
+                options: ["Tokopedia", "Shopee", "Lazada", "Bukalapak"], 
+                correct: 1,
+                funFact: "Shopee selalu bikin flash sale tengah malem dan bikin banyak orang begadang! 🛒"
+            },
+            { 
+                category: "🎤 Musik", 
+                emoji: "🎶",
+                question: "Boyband Indonesia yang hits tahun 2000-an dengan lagu 'Kangen' dan 'Tentang Dia' adalah?", 
+                options: ["Sm*sh", "Coboy Junior", "Dewa 19", "Ungu"], 
+                correct: 3,
+                funFact: "Ungu sempet jadi boyband yang bikin banyak cewek teriak-teriak histeris! 🎸"
+            },
+            { 
+                category: "🔥 Viral", 
+                emoji: "🎵",
+                question: "Dance challenge TikTok yang paling viral di Indonesia tahun 2023 dengan gerakan 'kupat kupat kupat'?", 
+                options: ["Goyang Pargoy", "Kukira Kau Rumah", "Tiban Tiban", "Gala Gala"], 
+                correct: 1,
+                funFact: "Kupat kupat kupat jadi dance challenge yang bikin semua orang pengen ikutan! 💃"
+            },
+        ];
+
+        let currentUser = '';
+        let dailyQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let timeRemaining = 20;
+        let timerInterval = null;
+
+        const reactions = [
+            "Mantap jiwa! 🔥",
+            "Keren abis! 😎",
+            "Gas terus! 🚀",
+            "Top banget! 👏",
+            "Yakin? 🤔",
+            "Jangan salah pilih ya! 😅",
+            "Semangat! 💪",
+            "Fokus dong! 👀"
+        ];
+
+        const resultMessages = {
+            perfect: ["GOKIL! Kamu sultan pop culture Indonesia! 👑", "SEMPURNA! Kamu update banget! 🔥", "LEGEND! Kamu emang jagonya! ⭐"],
+            great: ["MANTAP! Kamu lumayan update nih! 😎", "KEREN! Pengetahuan kamu oke punya! 👏", "BAGUS! Terus pantau terus ya! 📱"],
+            good: ["LUMAYAN! Masih perlu update dikit lagi nih! 😊", "OKE LAH! Gak jelek-jelek amat! 👍", "CUKUP! Next time bisa lebih baik! 💪"],
+            okay: ["HMMMM... Kurang update nih kayaknya! 🤔", "WKWKWK... Harus lebih sering scrolling nih! 😅", "YAAAH... Masih kurang receh nih! 😂"],
+            bad: ["WADUH! Kamu gak ngikutin pop culture ya? 😱", "AMPUN! Kudet banget sih! 📵", "DUHH! Ayo dong lebih aktif di sosmed! 😭"]
+        };
+
+        const resultEmojis = {
+            perfect: "🏆",
+            great: "🎉",
+            good: "😊",
+            okay: "😅",
+            bad: "😭"
+        };
+
+        function getTodayString() {
+            const today = new Date();
+            return `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+        }
+
+        function generateDailyQuestions() {
+            const today = getTodayString();
+            const savedDate = localStorage.getItem('triviaRecehDate');
+            
+            if (savedDate === today) {
+                const saved = localStorage.getItem('dailyRecehQuestions');
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+            }
+
+            const seed = today.split('-').reduce((a, b) => parseInt(a) + parseInt(b), 0);
+            const shuffled = [...questionBank].sort(() => {
+                const x = Math.sin(seed) * 10000;
+                return (x - Math.floor(x)) - 0.5;
+            });
+            
+            const questions = shuffled.slice(0, 7);
+            localStorage.setItem('dailyRecehQuestions', JSON.stringify(questions));
+            localStorage.setItem('triviaRecehDate', today);
+            
+            return questions;
+        }
+
+        async function startGame() {
+            const username = document.getElementById('username').value.trim();
+            if (!username) {
+                alert('Isi nama kamu dulu dong! 😊');
+                return;
+            }
+
+            currentUser = username;
+
+            const today = getTodayString();
+            const playedToday = localStorage.getItem(`playedReceh_${today}_${currentUser}`);
+            
+            if (playedToday) {
+                alert('Kamu udah main hari ini! Besok main lagi ya! 😎');
+                return;
+            }
+
+            dailyQuestions = generateDailyQuestions();
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswers = 0;
+
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= dailyQuestions.length) {
+                endGame();
+                return;
+            }
+
+            const q = dailyQuestions[currentQuestionIndex];
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('category').textContent = q.category;
+            document.getElementById('questionEmoji').textContent = q.emoji;
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('reaction').textContent = reactions[Math.floor(Math.random() * reactions.length)];
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(btn);
+            });
+
+            timeRemaining = 20;
+            updateTimer();
+            startTimer();
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimer();
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    selectAnswer(-1);
+                }
+            }, 1000);
+        }
+
+        function updateTimer() {
+            document.getElementById('timer').textContent = `⏱️ ${timeRemaining} detik`;
+        }
+
+        function selectAnswer(selectedIndex) {
+            clearInterval(timerInterval);
+
+            const q = dailyQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === q.correct) {
+                    btn.classList.add('correct');
+                } else if (index === selectedIndex) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            if (selectedIndex === q.correct) {
+                correctAnswers++;
+                const timeBonus = Math.floor(timeRemaining * 10);
+                score += 100 + timeBonus;
+                document.getElementById('reaction').textContent = "BENER! MANTAP! 🎉";
+            } else {
+                document.getElementById('reaction').textContent = "YAHH SALAH! 😭";
+            }
+
+            // Show fun fact
+            setTimeout(() => {
+                if (q.funFact) {
+                    document.getElementById('reaction').innerHTML = `💡 <em>${q.funFact}</em>`;
+                }
+            }, 1000);
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadQuestion();
+            }, 3500);
+        }
+
+        async function endGame() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+
+            const today = getTodayString();
+            localStorage.setItem(`playedReceh_${today}_${currentUser}`, 'true');
+
+            await saveScore(currentUser, score, correctAnswers);
+
+            const streak = updateStreak();
+
+            document.getElementById('finalScore').textContent = score + " poin";
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('streakDisplay').textContent = streak;
+
+            // Result message based on score
+            let resultLevel = 'bad';
+            if (correctAnswers === 7) resultLevel = 'perfect';
+            else if (correctAnswers >= 5) resultLevel = 'great';
+            else if (correctAnswers >= 4) resultLevel = 'good';
+            else if (correctAnswers >= 2) resultLevel = 'okay';
+
+            const messages = resultMessages[resultLevel];
+            document.getElementById('resultMessage').textContent = messages[Math.floor(Math.random() * messages.length)];
+            document.getElementById('resultEmoji').textContent = resultEmojis[resultLevel];
+
+            const stats = getPlayerStats();
+            document.getElementById('totalGames').textContent = stats.totalGames;
+            document.getElementById('avgScore').textContent = Math.round(stats.avgScore);
+
+            const shareText = generateShareText(score, correctAnswers, streak);
+            document.getElementById('shareText').textContent = shareText;
+        }
+
+        async function saveScore(username, score, correct) {
+            try {
+                const today = getTodayString();
+                const leaderboardKey = `leaderboardReceh_${today}`;
+                
+                const leaderboard = await window.storage.get(leaderboardKey, true) || { value: '[]' };
+                const scores = JSON.parse(leaderboard.value || '[]');
+                
+                scores.push({ username, score, correct, timestamp: Date.now() });
+                scores.sort((a, b) => b.score - a.score);
+                
+                await window.storage.set(leaderboardKey, JSON.stringify(scores), true);
+            } catch (error) {
+                console.log('Storage not available, using local only');
+            }
+        }
+
+        function updateStreak() {
+            const streakData = JSON.parse(localStorage.getItem('streakRecehData') || '{"count": 0, "lastDate": ""}');
+            const today = getTodayString();
+            const yesterday = getYesterdayString();
+
+            if (streakData.lastDate === yesterday) {
+                streakData.count++;
+            } else if (streakData.lastDate !== today) {
+                streakData.count = 1;
+            }
+
+            streakData.lastDate = today;
+            localStorage.setItem('streakRecehData', JSON.stringify(streakData));
+            return streakData.count;
+        }
+
+        function getYesterdayString() {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            return `${yesterday.getFullYear()}-${yesterday.getMonth() + 1}-${yesterday.getDate()}`;
+        }
+
+        function getPlayerStats() {
+            const allScores = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('leaderboardReceh_')) {
+                    const data = JSON.parse(localStorage.getItem(key) || '[]');
+                    allScores.push(...data.filter(s => s.username === currentUser));
+                }
+            }
+
+            const totalGames = allScores.length;
+            const avgScore = totalGames > 0 ? allScores.reduce((sum, s) => sum + s.score, 0) / totalGames : 0;
+
+            return { totalGames, avgScore };
+        }
+
+        function generateShareText(score, correct, streak) {
+            const stars = '⭐'.repeat(correct);
+            const empty = '☆'.repeat(7 - correct);
+            
+            let title = '';
+            if (correct === 7) title = '🏆 SULTAN POP CULTURE!';
+            else if (correct >= 5) title = '😎 KEREN NIH!';
+            else if (correct >= 4) title = '👍 LUMAYAN!';
+            else if (correct >= 2) title = '😅 MASIH KURANG!';
+            else title = '😭 KUDET BANGET!';
+            
+            return `🇮🇩 Kuis Receh Indonesia
+${title}
+${stars}${empty}
+Skor: ${score} poin
+Bener: ${correct}/7
+🔥 Streak: ${streak} hari
+
+Kamu bisa ngalahin aku gak? 🎯`;
+        }
+
+        function copyResults() {
+            const text = document.getElementById('shareText').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Udah di-copy! Share ke grup WhatsApp yuk! 📱');
+            });
+        }
+
+        async function showLeaderboard() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('leaderboardScreen').classList.remove('hidden');
+
+            const today = getTodayString();
+            const leaderboardKey = `leaderboardReceh_${today}`;
+            
+            let scores = [];
+            try {
+                const result = await window.storage.get(leaderboardKey, true);
+                scores = JSON.parse(result?.value || '[]');
+            } catch (error) {
+                scores = JSON.parse(localStorage.getItem(leaderboardKey) || '[]');
+            }
+
+            const leaderboardDiv = document.getElementById('leaderboard');
+            
+            if (scores.length === 0) {
+                leaderboardDiv.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">Belum ada yang main hari ini. Yuk jadi yang pertama! 🚀</p>';
+                return;
+            }
+
+            leaderboardDiv.innerHTML = scores.slice(0, 10).map((s, i) => {
+                const trophy = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+                return `
+                    <div class="leaderboard-item">
+                        <div class="rank">#${i + 1}</div>
+                        <div class="player-info">
+                            <div class="player-name">${s.username} ${trophy}</div>
+                            <div class="player-score">${s.score} poin • ${s.correct}/7 bener</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetGame() {
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('leaderboardScreen').classList.add('hidden');
+            
+            if (timerInterval) clearInterval(timerInterval);
+        }
+
+        window.addEventListener('load', () => {
+            generateDailyQuestions();
+        });
+    </script>
+</body>
+</html>
